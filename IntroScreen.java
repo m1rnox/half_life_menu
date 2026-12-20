@@ -46,7 +46,7 @@ public class IntroScreen extends Screen {
 			return;
 		}
 
-		int tex = f;
+		int tex = SEQ[f];
 		if (tex != curTex) {
 			if (prevTex >= 0 && prevTex != tex) release(prevTex);
 			prevTex = curTex;
