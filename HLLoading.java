@@ -13,8 +13,22 @@ public final class HLLoading {
 	private static long doneAt = -1;
 	private static float shown = 0.0F;
 
+	/** Turns on vanilla's "Monochrome logo" option so even the very first frames are black instead of red. */
+	public static void forceDarkBackground() {
+		try {
+			Object options = net.minecraft.client.Minecraft.getInstance().options;
+			if (options == null) return;
+			Object opt = Reflect.call(options, "darkMojangStudiosBackground");
+			if (opt != null && !Boolean.TRUE.equals(Reflect.call(opt, "get"))) Reflect.call(opt, "set", Boolean.TRUE);
+		} catch (Throwable ignored) {
+		}
+	}
+
 	public static void draw(Object overlay, GuiGraphicsExtractor g) {
-		if (startupOverlay == null) startupOverlay = overlay;
+		if (startupOverlay == null) {
+			startupOverlay = overlay;
+			forceDarkBackground();
+		}
 		if (overlay != startupOverlay) return; // later resource reloads (F3+T) stay vanilla
 
 		int w = g.guiWidth();
@@ -25,14 +39,10 @@ public final class HLLoading {
 		boolean done = fo instanceof Long l && l > -1L;
 		if (done && doneAt < 0) doneAt = System.currentTimeMillis();
 
+		// Always fully black: vanilla fades its red screen out over the next second, none of it may show through.
+		// The intro starts by itself once the overlay is gone.
 		float alpha = 1.0F;
-		if (doneAt >= 0) {
-			float t = (System.currentTimeMillis() - doneAt) / 1000.0F;
-			alpha = t < 1.0F ? 1.0F : Math.max(0.0F, 1.0F - (t - 1.0F));
-		}
-		int a = Math.round(alpha * 255.0F);
-		if (a <= 0) return;
-		g.fill(0, 0, w, h, a << 24);
+		g.fill(0, 0, w, h, 0xFF000000);
 
 		// progress line
 		Object pr = Reflect.field(overlay, "currentProgress");

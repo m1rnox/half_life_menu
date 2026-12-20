@@ -38,6 +38,8 @@ final class MenuAudio {
 	}
 
 	static void tick(Minecraft mc) {
+		// No vanilla menu music at all while in the menus (also during loading, before the intro starts).
+		if (mc.level == null) stopVanillaMusic(mc);
 		if (!started) return;
 
 		if (mc.level != null) {
@@ -46,8 +48,6 @@ final class MenuAudio {
 			if (menu != null) { menu.fadeOut(); menu = null; }
 			return;
 		}
-
-		stopVanillaMusic(mc);
 
 		if (intro != null) {
 			long t = System.currentTimeMillis() - introStart;

@@ -35,7 +35,8 @@ public class IntroScreen extends Screen {
 
 		long now = System.nanoTime();
 		if (start < 0) {
-			// First time we are actually visible (the Mojang loading overlay is fading out) -> start.
+			// Wait until the loading overlay is completely gone, then start picture + sound together.
+			if (Reflect.call(this.minecraft, "getOverlay") != null) return;
 			start = now;
 			MenuAudio.playIntro();
 		}
@@ -59,6 +60,13 @@ public class IntroScreen extends Screen {
 		int x = (this.width - dw) / 2;
 		int y = (this.height - dh) / 2;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, frame(tex), x, y, 0.0F, 0.0F, dw, dh, VIEW_W, TEX_H, TEX_W, TEX_H);
+
+		// soft fade-in from black during the first 0.4 s
+		float t = (now - start) / 1.0E9F;
+		if (t < 0.4F) {
+			int a = Math.round((1.0F - t / 0.4F) * 255.0F);
+			graphics.fill(0, 0, this.width, this.height, a << 24);
+		}
 	}
 
 	private void release(int tex) {

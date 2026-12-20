@@ -80,6 +80,8 @@ public class HLTitleScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		drawBackground(this, graphics);
+		// the head photo, below the logo
+		HLBackground.drawCard(graphics, this.width, this.height, Math.round(146 * u()));
 	}
 
 	@Override
