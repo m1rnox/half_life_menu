@@ -1,0 +1,43 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: put files into folders (if uploaded flat)
+        run: |
+          if [ -f gradle-wrapper.jar ]; then
+            mkdir -p gradle/wrapper src/main/resources src/client/resources src/client/java/com/hlmenu/mixin tools
+            mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
+            mv fabric.mod.json src/main/resources/
+            mv hlmenu.client.mixins.json src/client/resources/
+            mv MinecraftMixin.java LoadingOverlayMixin.java src/client/java/com/hlmenu/mixin/
+            mv *.java src/client/java/com/hlmenu/
+            mv intro.mp4 FSRCNN_x2.pb make_intro.py tools/
+          fi
+          find . -path ./.git -prune -o -type f -print
+      - name: setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install image tools
+        run: pip install "opencv-contrib-python-headless<5" imagequant pillow numpy
+      - name: make intro frames (2x enhanced)
+        run: python tools/make_intro.py
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build --stacktrace
+      - name: upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: hl-menu-mod
+          path: build/libs/
