@@ -14,9 +14,9 @@ jobs:
             mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
             mv fabric.mod.json src/main/resources/
             mv hlmenu.client.mixins.json src/client/resources/
-            mv MinecraftMixin.java LoadingOverlayMixin.java src/client/java/com/hlmenu/mixin/
+            mv *Mixin.java src/client/java/com/hlmenu/mixin/
             mv *.java src/client/java/com/hlmenu/
-            mv intro.mp4 FSRCNN_x2.pb make_intro.py tools/
+            mv intro.mp4 make_intro.py esrgan.py realesr-general-x4v3.pth LiberationSans-Bold.ttf intro_logo.png tools/
           fi
           find . -path ./.git -prune -o -type f -print
       - name: setup python
@@ -24,8 +24,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: install image tools
-        run: pip install "opencv-contrib-python-headless<5" imagequant pillow numpy
-      - name: make intro frames (2x enhanced)
+        run: pip install "opencv-python-headless<5" imagequant pillow numpy onnx onnxruntime
+      - name: make intro frames (Real-ESRGAN, ~15 min)
         run: python tools/make_intro.py
       - name: setup jdk
         uses: actions/setup-java@v5
