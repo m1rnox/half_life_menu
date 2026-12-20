@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "hlmenu",
+	"version": "${version}",
+	"name": "Half-Life Menu",
+	"description": "Half-Life style intro and dark minimalist main menu.",
+	"authors": ["you"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.hlmenu.HLMenuClient"]
+	},
+	"mixins": [
+		{ "config": "hlmenu.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
